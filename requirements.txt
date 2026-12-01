@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+telethon
+asyncpg
+cryptg
+psutil

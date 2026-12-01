@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#141414" />
+    <title>MyVideo</title>
+    <style>
+      :root {
+        --red: #e50914;
+        --bg: #141414;
+        --muted: #b3b3b3;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: #fff;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: clamp(15px, 1.6vw, 24px);
+        overflow-x: hidden;
+      }
+      .hide {
+        display: none !important;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: 0;
+        background: none;
+        padding: 0;
+      }
+      .f:focus {
+        outline: none;
+      }
+      .view {
+        min-height: 100vh;
+      }
+      .center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1em;
+        text-align: center;
+        padding: 2vw;
+      }
+
+      /* ---------- Logo ---------- */
+      .logo {
+        color: var(--red);
+        font-weight: 900;
+        letter-spacing: 0.05em;
+        font-size: 1.7em;
+        text-transform: uppercase;
+        text-shadow: 0 2px 8px #0008;
+        user-select: none;
+      }
+      .logo.big {
+        font-size: 3.2em;
+        margin-bottom: 0.3em;
+      }
+
+      /* ---------- Spinner ---------- */
+      .spin {
+        width: 3.2em;
+        height: 3.2em;
+        border: 0.3em solid #ffffff30;
+        border-top-color: var(--red);
+        border-radius: 50%;
+        animation: s 0.9s linear infinite;
+      }
+      @keyframes s {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ---------- Buttons ---------- */
+      .btn {
+        background: #333;
+        border: 3px solid transparent;
+        border-radius: 6px;
+        padding: 0.6em 1.4em;
+      }
+      .btn:hover,
+      .btn:focus {
+        border-color: #fff;
+        background: #444;
+        outline: none;
+      }
+
+      /* ---------- PIN ---------- */
+      #dots {
+        font-size: 1.8em;
+        letter-spacing: 0.35em;
+        height: 1.4em;
+        color: #fff;
+      }
+      #dots.bad {
+        color: var(--red);
+        font-size: 1.1em;
+        letter-spacing: 0;
+      }
+      .pad {
+        display: grid;
+        grid-template-columns: repeat(3, 4.2em);
+        gap: 0.6em;
+      }
+      .pad .btn {
+        padding: 0.8em 0;
+        text-align: center;
+        font-weight: 700;
+      }
+
+      /* ---------- Header ---------- */
+      #bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 0.8em;
+        padding: 0.7em 4%;
+        background: linear-gradient(#000d, transparent);
+        transition: background 0.3s;
+      }
+      #bar.solid {
+        background: var(--bg);
+      }
+      .sp {
+        flex: 1;
+      }
+      .hb {
+        padding: 0.4em 0.8em;
+        border: 2px solid transparent;
+        border-radius: 4px;
+        color: #e5e5e5;
+      }
+      .hb:hover,
+      .hb:focus {
+        border-color: #fff;
+        color: #fff;
+        outline: none;
+      }
+      #q {
+        background: #000a;
+        border: 2px solid #ffffff55;
+        color: #fff;
+        padding: 0.4em 0.8em;
+        border-radius: 4px;
+        width: 11em;
+        font: inherit;
+        outline: none;
+      }
+      #q:focus,
+      #q:hover {
+        border-color: #fff;
+      }
+
+      /* ---------- Hero ---------- */
+      #hero {
+        position: relative;
+        height: 56vw;
+        max-height: 82vh;
+        min-height: 360px;
+        display: flex;
+        align-items: flex-end;
+        padding: 0 4% 8%;
+        margin-bottom: -5vw;
+        overflow: hidden;
+      }
+      #himg {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 78%;
+        height: 100%;
+        object-fit: cover;
+        -webkit-mask-image: linear-gradient(to left, #000 55%, transparent);
+        mask-image: linear-gradient(to left, #000 55%, transparent);
+      }
+      .hfade {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to top, var(--bg) 3%, transparent 45%),
+          linear-gradient(to right, #141414 18%, transparent 65%);
+      }
+      .hbody {
+        position: relative;
+        z-index: 1;
+        max-width: 58%;
+      }
+      #htitle {
+        font-size: 2.6em;
+        font-weight: 800;
+        line-height: 1.08;
+        margin: 0 0 0.3em;
+        text-shadow: 0 3px 12px #000a;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      #hmeta {
+        color: var(--muted);
+        font-size: 0.95em;
+      }
+      .hbtns {
+        display: flex;
+        gap: 0.8em;
+        margin-top: 1em;
+        flex-wrap: wrap;
+      }
+      .pbtn {
+        display: flex;
+        align-items: center;
+        gap: 0.5em;
+        padding: 0.55em 1.6em;
+        border-radius: 5px;
+        font-weight: 700;
+        background: #fff;
+        color: #000;
+        border: 3px solid transparent;
+        transition: transform 0.15s;
+      }
+      .pbtn.alt {
+        background: #6d6d6eb3;
+        color: #fff;
+      }
+      .pbtn:hover,
+      .pbtn:focus {
+        outline: none;
+        background: #e6e6e6;
+        box-shadow: 0 0 0 3px #ffffffaa;
+        transform: scale(1.05);
+      }
+      .pbtn.alt:hover,
+      .pbtn.alt:focus {
+        background: #6d6d6e;
+      }
+
+      /* ---------- Rows ---------- */
+      #rows {
+        position: relative;
+        z-index: 2;
+        padding-bottom: 5em;
+      }
+      #home.nohero #rows {
+        padding-top: 5.5em;
+      }
+      .row h3 {
+        margin: 0.4em 0 0;
+        padding: 0 4%;
+        font-size: 1.25em;
+        font-weight: 700;
+        color: #e5e5e5;
+      }
+      .rw {
+        position: relative;
+      }
+      .scroller {
+        display: flex;
+        gap: 0.5em;
+        overflow-x: auto;
+        padding: 1em 4% 2em;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+      }
+      .scroller::-webkit-scrollbar {
+        display: none;
+      }
+      .tile {
+        position: relative;
+        flex: 0 0 auto;
+        width: clamp(190px, 19vw, 340px);
+      }
+      .tile:hover,
+      .tile:focus-within {
+        z-index: 6;
+      }
+      .card {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: 0;
+        padding-top: 56.25%;
+        border-radius: 6px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #2e2e2e, #1b1b1b);
+        border: 3px solid transparent;
+        text-align: left;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      .card img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .card .ov {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: block;
+        padding: 1.8em 0.7em 0.6em;
+        background: linear-gradient(transparent, #000e);
+      }
+      .card .nm {
+        display: block;
+        font-weight: 700;
+        font-size: 0.85em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .card .du {
+        display: block;
+        font-size: 0.7em;
+        color: #cfcfcf;
+      }
+      .card .play {
+        position: absolute;
+        top: 42%;
+        left: 50%;
+        width: 2.6em;
+        height: 2.6em;
+        margin: -1.3em 0 0 -1.3em;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        background: #0009;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: 0.2s;
+        font-size: 0.9em;
+      }
+      .card:hover .play,
+      .card:focus .play {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .card:hover,
+      .card:focus {
+        outline: none;
+        transform: scale(1.1);
+        border-color: #fff;
+        box-shadow: 0 10px 30px #000c;
+      }
+      .bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 4px;
+        background: #ffffff40;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--red);
+      }
+      .del {
+        position: absolute;
+        top: 0.45em;
+        right: 0.45em;
+        z-index: 8;
+        width: 2em;
+        height: 2em;
+        border-radius: 50%;
+        background: #000b;
+        display: none;
+        font-size: 0.8em;
+        line-height: 2em;
+        text-align: center;
+      }
+      .del:hover {
+        background: var(--red);
+      }
+      .tile:hover .del {
+        display: block;
+      }
+      .arrow {
+        position: absolute;
+        top: 1em;
+        bottom: 2em;
+        width: 4%;
+        z-index: 9;
+        background: #000a;
+        display: none;
+        font-size: 1.8em;
+      }
+      .arrow.l {
+        left: 0;
+      }
+      .arrow.r {
+        right: 0;
+      }
+      .rw:hover .arrow {
+        display: block;
+      }
+      @media (hover: none) {
+        .del {
+          display: block;
+        }
+        .arrow {
+          display: none !important;
+        }
+      }
+      #empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 30vh 6% 0;
+      }
+
+      /* ---------- Dialog (replaces browser alert/confirm) ---------- */
+      #dlg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 200;
+        background: #000000c0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4%;
+        animation: fade 0.18s ease-out;
+      }
+      @keyframes fade {
+        from {
+          opacity: 0;
+        }
+      }
+      .dbox {
+        width: min(26em, 100%);
+        background: #181818;
+        border-radius: 10px;
+        border-top: 4px solid var(--red);
+        padding: 1.6em 1.6em 1.3em;
+        box-shadow: 0 20px 60px #000;
+        animation: pop 0.18s ease-out;
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.94);
+        }
+      }
+      #dtitle {
+        font-size: 1.3em;
+        font-weight: 800;
+        margin-bottom: 0.4em;
+      }
+      #dtext {
+        color: var(--muted);
+        margin-bottom: 1.2em;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+      #dbtns {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5em;
+      }
+      .dbtn {
+        width: 100%;
+        padding: 0.7em 1em;
+        border-radius: 6px;
+        border: 3px solid transparent;
+        background: #333;
+        font-weight: 700;
+        text-align: center;
+      }
+      .dbtn.danger {
+        background: var(--red);
+      }
+      .dbtn:hover,
+      .dbtn:focus {
+        outline: none;
+        border-color: #fff;
+        transform: scale(1.02);
+      }
+
+      /* ---------- Player ---------- */
+      #player {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        z-index: 100;
+        min-height: 0;
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        background: #000;
+      }
+      #msg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        pointer-events: none;
+        padding: 0 8%;
+      }
+      #ov {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      #ov.off {
+        opacity: 0;
+      }
+      #ov > * {
+        pointer-events: auto;
+      }
+      #top {
+        display: flex;
+        align-items: center;
+        gap: 0.8em;
+        padding: 1.5vw 4%;
+        background: linear-gradient(#000c, transparent);
+        font-size: 1.15em;
+      }
+      #bot {
+        padding: 2vw 4% 2.5vw;
+        background: linear-gradient(transparent, #000d);
+        display: flex;
+        flex-direction: column;
+        gap: 0.7em;
+      }
+      #prog {
+        height: 0.5em;
+        background: #ffffff40;
+        border-radius: 0.3em;
+        cursor: pointer;
+        position: relative;
+      }
+      #fill {
+        position: relative;
+        height: 100%;
+        background: var(--red);
+        border-radius: 0.3em;
+        width: 0;
+      }
+      #fill::after {
+        content: "";
+        position: absolute;
+        right: -0.5em;
+        top: 50%;
+        width: 1em;
+        height: 1em;
+        margin-top: -0.5em;
+        border-radius: 50%;
+        background: var(--red);
+      }
+      .row2 {
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+      }
+      .row2 .tm {
+        margin-left: auto;
+        color: #ddd;
+        font-size: 0.9em;
+      }
+      .cbtn {
+        padding: 0.4em 0.8em;
+        border: 2px solid transparent;
+        border-radius: 6px;
+        font-size: 1.1em;
+      }
+      .cbtn:hover,
+      .cbtn:focus {
+        outline: none;
+        border-color: #fff;
+        background: #ffffff22;
+      }
+      #pp {
+        font-size: 1.4em;
+        min-width: 2.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading -->
+    <div id="load" class="view center hide">
+      <div class="logo big">MyVideo</div>
+      <div class="spin"></div>
+      <div id="ltxt" style="color: var(--muted)">
+        Loading… the server may take up to a minute to wake up.
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div id="err" class="view center hide">
+      <div class="logo big">MyVideo</div>
+      <div id="etxt">Could not load.</div>
+      <button class="btn f" id="retry">Try again</button>
+    </div>
+
+    <!-- PIN -->
+    <div id="pin" class="view center hide">
+      <div class="logo big">MyVideo</div>
+      <div style="color: var(--muted)">Enter your PIN to continue</div>
+      <div id="dots"></div>
+      <div class="pad" id="pad"></div>
+    </div>
+
+    <!-- Home -->
+    <div id="home" class="view hide">
+      <header id="bar">
+        <div class="logo">MyVideo</div>
+        <div class="sp"></div>
+        <input id="q" class="f" type="search" placeholder="Search" autocomplete="off" />
+        <button class="hb f" id="refresh" title="Refresh">↻ Refresh</button>
+        <button class="hb f" id="logout" title="Sign out">Sign out</button>
+      </header>
+
+      <section id="hero" class="hide">
+        <img id="himg" alt="" />
+        <div class="hfade"></div>
+        <div class="hbody">
+          <h1 id="htitle"></h1>
+          <div id="hmeta"></div>
+          <div class="hbtns">
+            <button class="pbtn f" id="hplay">▶ Play</button>
+            <button class="pbtn alt f" id="hdel">✕ Remove</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="rows"></div>
+      <div id="empty" class="hide">
+        No videos yet.<br />Post a video in your Telegram channel and it will
+        show up here.
+      </div>
+    </div>
+
+    <!-- Player -->
+    <div id="player" class="view hide">
+      <video id="v" playsinline></video>
+      <div id="msg"></div>
+      <div id="ov">
+        <div id="top">
+          <button class="cbtn f" id="bk">⬅ Back</button>
+          <b id="title"></b>
+        </div>
+        <div id="bot">
+          <div id="prog"><div id="fill"></div></div>
+          <div class="row2">
+            <button class="cbtn f" id="pp">⏯</button>
+            <button class="cbtn f" id="m10">⏪ 10s</button>
+            <button class="cbtn f" id="p10">10s ⏩</button>
+            <button class="cbtn f" id="fs">⛶</button>
+            <span class="tm" id="tm">0:00 / 0:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dialog -->
+    <div id="dlg" class="hide">
+      <div class="dbox">
+        <div id="dtitle"></div>
+        <div id="dtext"></div>
+        <div id="dbtns"></div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (s) => document.querySelector(s),
+        v = $("#v");
+      let tok = localStorage.tok || "",
+        vids = [],
+        cur = -1,
+        pinv = "",
+        hideT,
+        lastSave = 0,
+        query = "";
+      let pos = JSON.parse(localStorage.pos || "{}");
+      const savePos = () => (localStorage.pos = JSON.stringify(pos));
+      const fmt = (s) => {
+        s = Math.floor(s || 0);
+        const h = Math.floor(s / 3600),
+          m = Math.floor((s % 3600) / 60),
+          x = s % 60;
+        return (
+          (h ? h + ":" + String(m).padStart(2, "0") : m) +
+          ":" +
+          String(x).padStart(2, "0")
+        );
+      };
+      const el = (tag, cls, txt) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (txt != null) e.textContent = txt;
+        return e;
+      };
+
+      function show(id) {
+        document
+          .querySelectorAll(".view")
+          .forEach((e) => e.classList.toggle("hide", e.id !== id));
+        if (id === "player") return;
+        if (id === "home") {
+          const t = !$("#hero").classList.contains("hide")
+            ? $("#hplay")
+            : document.querySelector("#home .card");
+          if (t) t.focus({ preventScroll: true });
+          window.scrollTo(0, 0);
+          return;
+        }
+        window.scrollTo(0, 0);
+        const f = document.querySelector("#" + id + " .f");
+        if (f) f.focus();
+      }
+      async function api(u, o) {
+        const c = new AbortController(),
+          to = setTimeout(() => c.abort(), 90000);
+        try {
+          const r = await fetch(u, { ...o, signal: c.signal });
+          if (!r.ok) throw r.status;
+          return r;
+        } finally {
+          clearTimeout(to);
+        }
+      }
+
+      // ---------- PIN ----------
+      "123456789<0✔".split("").forEach((k) => {
+        const b = el("button", "btn f", k);
+        b.onclick = () => press(k);
+        $("#pad").appendChild(b);
+      });
+      function press(k) {
+        $("#dots").className = "";
+        if (k === "<") pinv = pinv.slice(0, -1);
+        else if (k === "✔" || k === "Enter") return login();
+        else pinv += k;
+        $("#dots").textContent = "●".repeat(pinv.length);
+      }
+      async function login() {
+        try {
+          const r = await api("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: pinv }),
+          });
+          tok = (await r.json()).token;
+          localStorage.tok = tok;
+          pinv = "";
+          $("#dots").textContent = "";
+          load();
+        } catch (e) {
+          pinv = "";
+          $("#dots").className = "bad";
+          $("#dots").textContent = "Wrong PIN, try again";
+        }
+      }
+      $("#logout").onclick = () => {
+        tok = "";
+        localStorage.tok = "";
+        vids = [];
+        show("pin");
+      };
+
+      // ---------- Home ----------
+      async function load() {
+        if (!tok) return show("pin");
+        show("load");
+        try {
+          vids = await (await api("/api/videos?t=" + tok)).json();
+          render();
+        } catch (e) {
+          if (e === 401) {
+            tok = "";
+            localStorage.tok = "";
+            return show("pin");
+          }
+          $("#etxt").textContent =
+            "Could not reach the server (" +
+            (e.name || e) +
+            "). It may still be waking up.";
+          show("err");
+          $("#retry").focus();
+        }
+      }
+      $("#retry").onclick = load;
+      $("#refresh").onclick = load;
+
+      function tile(vd, i) {
+        const w = el("div", "tile");
+        const b = el("button", "card f");
+        b.dataset.vid = vd.id;
+        const p = pos[vd.id];
+        const pct = p
+          ? Math.min(100, (p[0] / (p[1] || vd.duration || 1)) * 100)
+          : 0;
+        b.innerHTML =
+          `<img loading="lazy" alt="" src="/thumb/${vd.id}?t=${tok}" onerror="this.style.display='none'">` +
+          `<span class="play">▶</span>` +
+          `<span class="ov"><span class="nm"></span><span class="du"></span></span>` +
+          (pct ? `<span class="bar"><i style="width:${pct}%"></i></span>` : "");
+        b.querySelector(".nm").textContent = vd.title;
+        b.querySelector(".du").textContent = fmt(vd.duration);
+        b.onclick = () => play(i);
+        const d = el("button", "del", "✕");
+        d.title = "Remove video";
+        d.tabIndex = -1;
+        d.onclick = (ev) => {
+          ev.stopPropagation();
+          removeVideo(vd);
+        };
+        w.append(b, d);
+        return w;
+      }
+      function row(title, items) {
+        const sec = el("section", "row");
+        sec.appendChild(el("h3", "", title));
+        const rw = el("div", "rw");
+        const sc = el("div", "scroller");
+        items.forEach(([vd, i]) => sc.appendChild(tile(vd, i)));
+        const l = el("button", "arrow l", "‹"),
+          r = el("button", "arrow r", "›");
+        l.tabIndex = r.tabIndex = -1;
+        l.onclick = () => sc.scrollBy(-sc.clientWidth * 0.8, 0);
+        r.onclick = () => sc.scrollBy(sc.clientWidth * 0.8, 0);
+        rw.append(sc, l, r);
+        sec.appendChild(rw);
+        return sec;
+      }
+      // ---------- Dialog ----------
+      let dlgResolve = null,
+        dlgPrev = null;
+      function closeDlg(val) {
+        $("#dlg").classList.add("hide");
+        const r = dlgResolve;
+        dlgResolve = null;
+        if (dlgPrev && document.body.contains(dlgPrev))
+          dlgPrev.focus({ preventScroll: true });
+        if (r) r(val);
+      }
+      // buttons: [[label, value, extraClass], ...]; focus = index of the button to focus first
+      function ask(title, text, buttons, focus) {
+        return new Promise((res) => {
+          dlgPrev = document.activeElement;
+          dlgResolve = res;
+          $("#dtitle").textContent = title;
+          $("#dtext").textContent = text;
+          const box = $("#dbtns");
+          box.innerHTML = "";
+          buttons.forEach(([label, val, cls]) => {
+            const b = el("button", "dbtn f " + (cls || ""), label);
+            b.onclick = () => closeDlg(val);
+            box.appendChild(b);
+          });
+          $("#dlg").classList.remove("hide");
+          const target = box.children[focus || 0];
+          if (target) target.focus();
+        });
+      }
+      async function removeVideo(vd) {
+        const c = await ask(
+          "Remove this video?",
+          '"' + vd.title + '"',
+          [
+            ["Remove from MyVideo", "app"],
+            ["Delete from Telegram too", "tg", "danger"],
+            ["Cancel", null],
+          ],
+          2,
+        );
+        if (!c) return;
+        let j = {};
+        try {
+          const r = await api(
+            `/api/videos/${vd.id}?t=${tok}&telegram=${c === "tg"}`,
+            { method: "DELETE" },
+          );
+          j = await r.json();
+        } catch (e) {
+          await ask(
+            "Could not delete",
+            "Something went wrong (" + (e.name || e) + "). Please try again.",
+            [["OK", true]],
+          );
+          return;
+        }
+        delete pos[vd.id];
+        savePos();
+        await load();
+        if (c === "tg" && !j.telegram_deleted)
+          await ask(
+            "Removed from MyVideo",
+            "It could not be deleted from Telegram. Make sure the bot is a channel admin with the “Delete messages” permission.",
+            [["OK", true]],
+          );
+      }
+      function render() {
+        const rows = $("#rows");
+        rows.innerHTML = "";
+        const all = vids.map((vd, i) => [vd, i]);
+        const cw = all.filter(([vd]) => {
+          const p = pos[vd.id];
+          return p && p[0] > 10 && p[0] < (p[1] || vd.duration) - 30;
+        });
+        let featured = null;
+
+        if (query) {
+          const hits = all.filter(([vd]) =>
+            vd.title.toLowerCase().includes(query),
+          );
+          if (hits.length) rows.appendChild(row("Search results", hits));
+          else rows.appendChild(el("div", "", "No videos match your search."));
+          rows.lastChild.style.cssText = hits.length ? "" : "padding:0 4%;color:#b3b3b3";
+        } else {
+          featured = cw.length ? cw[0] : all[0] || null;
+          if (cw.length) rows.appendChild(row("Continue Watching", cw));
+          if (all.length) rows.appendChild(row("All Videos", all));
+        }
+
+        // hero
+        const hero = $("#hero");
+        const showHero = !!featured && !query;
+        hero.classList.toggle("hide", !showHero);
+        $("#home").classList.toggle("nohero", !showHero);
+        if (showHero) {
+          const [vd, i] = featured;
+          const p = pos[vd.id];
+          const resume = p && p[0] > 10 && p[0] < (p[1] || vd.duration) - 30;
+          $("#htitle").textContent = vd.title;
+          $("#hmeta").textContent =
+            fmt(vd.duration) + (resume ? "  ·  Resume at " + fmt(p[0]) : "");
+          $("#hplay").textContent = resume ? "▶ Resume" : "▶ Play";
+          $("#hplay").onclick = () => play(i);
+          $("#hdel").onclick = () => removeVideo(vd);
+          const im = $("#himg");
+          im.style.display = "";
+          im.onerror = () => (im.style.display = "none");
+          im.src = `/thumb/${vd.id}?t=${tok}`;
+        }
+        $("#empty").classList.toggle("hide", vids.length > 0);
+        // don't steal focus while typing in the search box
+        if ($("#home").classList.contains("hide")) show("home");
+      }
+      $("#q").oninput = (e) => {
+        query = e.target.value.trim().toLowerCase();
+        render();
+      };
+      addEventListener("scroll", () =>
+        $("#bar").classList.toggle("solid", scrollY > 40),
+      );
+
+      // ---------- Player ----------
+      const setMsg = (html) => ($("#msg").innerHTML = html);
+      const SPIN = '<div class="spin"></div>';
+      function ui() {
+        $("#ov").classList.remove("off");
+        clearTimeout(hideT);
+        hideT = setTimeout(() => {
+          if (!v.paused) $("#ov").classList.add("off");
+        }, 3000);
+      }
+      function play(i) {
+        cur = i;
+        const vd = vids[i];
+        $("#title").textContent = vd.title;
+        setMsg(SPIN);
+        v.src = `/stream/${vd.id}?t=${tok}`;
+        const p = pos[vd.id];
+        v.onloadedmetadata = () => {
+          if (p && p[0] > 10 && p[0] < v.duration - 30)
+            v.currentTime = p[0] - 3;
+        };
+        show("player");
+        ui();
+        v.play().catch(() => {});
+      }
+      function back() {
+        const id = cur >= 0 ? vids[cur].id : null;
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+        cur = -1;
+        setMsg("");
+        render();
+        const c = id && document.querySelector(`.card[data-vid="${id}"]`);
+        if (c) {
+          c.focus({ preventScroll: true });
+          c.scrollIntoView({ block: "center", inline: "center" });
+        }
+      }
+      const skip = (s) => {
+        if (v.duration) {
+          v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + s));
+        }
+        ui();
+      };
+      const toggle = () => {
+        v.paused ? v.play() : v.pause();
+        ui();
+      };
+      function fs() {
+        const d = document;
+        d.fullscreenElement
+          ? d.exitFullscreen()
+          : $("#player").requestFullscreen &&
+            $("#player")
+              .requestFullscreen()
+              .catch(() => {});
+      }
+      v.ontimeupdate = () => {
+        $("#fill").style.width =
+          (v.currentTime / (v.duration || 1)) * 100 + "%";
+        $("#tm").textContent = fmt(v.currentTime) + " / " + fmt(v.duration);
+        if (cur >= 0 && Date.now() - lastSave > 5000) {
+          lastSave = Date.now();
+          pos[vids[cur].id] = [v.currentTime, v.duration];
+          savePos();
+        }
+      };
+      v.onwaiting = () => setMsg(SPIN);
+      v.onplaying = () => setMsg("");
+      v.onerror = () =>
+        setMsg(
+          "<div>Playback error.<br><small>Check the file is H.264 + AAC MP4, or that it still exists.</small></div>",
+        );
+      v.onended = () => {
+        delete pos[vids[cur].id];
+        savePos();
+        cur + 1 < vids.length ? play(cur + 1) : back();
+      };
+      v.onpause = () => {
+        if (cur >= 0) {
+          pos[vids[cur].id] = [v.currentTime, v.duration];
+          savePos();
+        }
+      };
+      $("#bk").onclick = back;
+      $("#m10").onclick = () => skip(-10);
+      $("#p10").onclick = () => skip(10);
+      $("#pp").onclick = toggle;
+      $("#fs").onclick = fs;
+      const seekTo = (e) => {
+        const r = $("#prog").getBoundingClientRect();
+        if (v.duration)
+          v.currentTime =
+            Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) *
+            v.duration;
+      };
+      let drag = 0;
+      $("#prog").onpointerdown = (e) => {
+        drag = 1;
+        seekTo(e);
+      };
+      addEventListener("pointermove", (e) => {
+        if (drag) seekTo(e);
+      });
+      addEventListener("pointerup", () => (drag = 0));
+      addEventListener("mousemove", () => {
+        if (cur >= 0) ui();
+      });
+      v.onclick = toggle;
+
+      // ---------- Remote / keyboard navigation ----------
+      function nav(dx, dy) {
+        const els = [...document.querySelectorAll(".view:not(.hide) .f")],
+          a = document.activeElement;
+        if (!els.includes(a)) {
+          if (els[0]) els[0].focus();
+          return;
+        }
+        const r = a.getBoundingClientRect(),
+          cx = r.left + r.width / 2,
+          cy = r.top + r.height / 2;
+        let best,
+          bd = 1e9;
+        for (const e of els) {
+          if (e === a) continue;
+          const q = e.getBoundingClientRect(),
+            x = q.left + q.width / 2 - cx,
+            y = q.top + q.height / 2 - cy;
+          if ((dx && x * dx <= 0) || (dy && y * dy <= 0)) continue;
+          const d =
+            (dx ? Math.abs(x) : Math.abs(y)) +
+            (dx ? Math.abs(y) : Math.abs(x)) * 3;
+          if (d < bd) {
+            bd = d;
+            best = e;
+          }
+        }
+        if (best) {
+          best.focus({ preventScroll: true });
+          if (best.closest("#bar") || best.closest("#hero"))
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          else
+            best.scrollIntoView({
+              block: "center",
+              inline: "center",
+              behavior: "smooth",
+            });
+        }
+      }
+      addEventListener("keydown", (e) => {
+        const k = e.keyCode;
+        if (dlgResolve) {
+          // dialog open: keys only move between its buttons
+          const bs = [...document.querySelectorAll("#dbtns .f")],
+            i = bs.indexOf(document.activeElement);
+          if (k === 37 || k === 38) {
+            e.preventDefault();
+            if (bs[Math.max(0, i - 1)]) bs[Math.max(0, i - 1)].focus();
+          } else if (k === 39 || k === 40) {
+            e.preventDefault();
+            const n = Math.min(bs.length - 1, i + 1);
+            if (bs[n]) bs[n].focus();
+          } else if (k === 27 || k === 8 || k === 461) {
+            e.preventDefault();
+            closeDlg(null);
+          }
+          return;
+        }
+        if (cur >= 0) {
+          const m = {
+            37: () => skip(-10),
+            39: () => skip(10),
+            412: () => skip(-30),
+            417: () => skip(30),
+            13: toggle,
+            32: toggle,
+            415: () => {
+              v.play();
+              ui();
+            },
+            19: () => {
+              v.pause();
+              ui();
+            },
+            38: ui,
+            40: ui,
+            70: fs,
+            27: back,
+            8: back,
+            461: back,
+          };
+          if (m[k]) {
+            e.preventDefault();
+            m[k]();
+          }
+          return;
+        }
+        const ae = document.activeElement;
+        if (ae && ae.tagName === "INPUT") {
+          // typing in search: only Down / Enter / Esc leave the box
+          if (k === 40 || k === 13 || k === 27) {
+            e.preventDefault();
+            ae.blur();
+            if (k === 40) nav(0, 1);
+            else show("home");
+          }
+          return;
+        }
+        if (!$("#pin").classList.contains("hide")) {
+          if (/^[0-9]$/.test(e.key)) return press(e.key);
+          if (k === 8) return press("<");
+        }
+        // Delete key (or red remote button) on a focused video card
+        if (k === 46 || k === 403) {
+          const vd =
+            ae && ae.dataset && vids.find((x) => String(x.id) === ae.dataset.vid);
+          if (vd) {
+            e.preventDefault();
+            removeVideo(vd);
+          }
+          return;
+        }
+        const d = { 37: [-1, 0], 39: [1, 0], 38: [0, -1], 40: [0, 1] }[k];
+        if (d) {
+          e.preventDefault();
+          nav(...d);
+        }
+      });
+      load();
+    </script>
+  </body>
+</html>
